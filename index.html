@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Desafio 365 Ano Novo: app simples para guardar de R$ 1 a R$ 365 em ordem inteligente — valor maior no dia do pagamento, menor no aperto. Pagamento único, garantia de 7 dias." />
+<link rel="icon" href="data:," />
+<title>Desafio 365 Ano Novo — guarde dinheiro um valor por vez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --creme:#fff6e6;
+    --creme-2:#ffedcb;
+    --papel:#fffdf8;
+    --tinta:#232d28;
+    --tinta-suave:#5c665f;
+    --laranja:#f26d0d;
+    --laranja-escuro:#c2540a;
+    --amarelo:#ffc400;
+    --verde:#1e7a4f;
+    --linha:#f0ddba;
+    --raio:22px;
+    --sombra:0 18px 40px -18px rgba(146,84,10,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;background:var(--creme);color:var(--tinta);
+    font-family:"Figtree",system-ui,sans-serif;font-size:17px;line-height:1.55;
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:"Bricolage Grotesque","Figtree",sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+  p{margin:0}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  .icone{width:22px;height:22px;flex:none}
+  .icone path,.icone circle,.icone polyline,.icone line,.icone rect{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Botões em vidro líquido (só nos botões, como no app) */
+  .btn{
+    appearance:none;border:1px solid rgba(255,255,255,.75);cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:56px;padding:14px 26px;border-radius:999px;
+    font:inherit;font-weight:800;font-size:1.05rem;color:#2b1a04;text-decoration:none;text-align:center;
+    background:linear-gradient(160deg,rgba(255,196,0,.88),rgba(242,109,13,.9));
+    -webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 18px rgba(194,84,10,.35),0 14px 28px -12px rgba(194,84,10,.65);
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid var(--laranja-escuro);outline-offset:3px}
+  .btn--claro{
+    color:var(--tinta);
+    background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,237,203,.75));
+    box-shadow:inset 0 1px 0 #fff,inset 0 -8px 16px rgba(240,221,186,.8),0 10px 22px -14px rgba(146,84,10,.55);
+  }
+  .btn--pequeno{min-height:44px;padding:9px 18px;font-size:.95rem}
+
+  /* Topo */
+  .topo{padding:18px 0 4px}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .marca{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.12rem}
+  .marca .moeda{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#7a4a00;
+    background:radial-gradient(circle at 32% 28%,#ffe58a,var(--amarelo) 62%,#e8a200);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),0 6px 14px -6px rgba(194,84,10,.7);
+  }
+  .marca small{display:block;font-family:"Figtree",sans-serif;font-weight:700;font-size:.72rem;color:var(--laranja-escuro);letter-spacing:.04em}
+
+  /* Hero */
+  .hero{position:relative;padding:34px 0 56px;overflow:clip}
+  .hero::before{
+    content:"";position:absolute;inset:-40px -20% auto;height:560px;pointer-events:none;
+    background:
+      radial-gradient(420px 300px at 85% 8%,rgba(255,196,0,.4),transparent 65%),
+      radial-gradient(520px 360px at 6% 22%,rgba(242,109,13,.22),transparent 65%);
+  }
+  .hero .wrap{position:relative;display:grid;gap:44px}
+  .selo-ano{
+    display:inline-flex;align-items:center;gap:8px;background:var(--papel);border:1.5px solid var(--linha);
+    border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;color:var(--laranja-escuro);
+  }
+  .hero h1{font-size:clamp(2.35rem,7.2vw,4.1rem);font-weight:800;margin-top:18px;max-width:13ch}
+  .hero h1 .destaque{
+    background:linear-gradient(transparent 62%,rgba(255,196,0,.75) 62%,rgba(255,196,0,.75) 94%,transparent 94%);
+    padding-inline:2px;
+  }
+  .hero .sub{margin-top:18px;font-size:1.14rem;color:var(--tinta-suave);max-width:52ch}
+  .hero .sub strong{color:var(--tinta)}
+  .cta-linha{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .cta-linha .btn{flex:1 1 260px}
+  .confianca{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:.95rem;font-weight:600;color:var(--tinta-suave)}
+  .confianca span{display:inline-flex;align-items:center;gap:7px}
+  .confianca .icone{width:18px;height:18px;color:var(--verde)}
+
+  /* Celular de demonstração */
+  .demo{justify-self:center;width:min(360px,100%)}
+  .celular{
+    background:#1d2420;border-radius:44px;padding:12px;box-shadow:0 34px 60px -24px rgba(35,45,40,.55);
+    transform:rotate(1.2deg);
+  }
+  .tela{background:var(--creme);border-radius:34px;padding:20px 18px 22px;overflow:hidden}
+  .tela-topo{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.92rem}
+  .tela-topo .ano{color:var(--laranja-escuro)}
+  .cartao-saldo{
+    margin-top:14px;background:var(--papel);border:1.5px solid var(--linha);border-radius:var(--raio);
+    padding:16px;display:flex;align-items:center;gap:14px;
+  }
+  .cartao-saldo .rotulo{display:flex;align-items:center;gap:7px;font-size:.85rem;font-weight:700;color:var(--tinta-suave)}
+  .cartao-saldo .rotulo .icone{width:17px;height:17px;color:var(--laranja-escuro)}
+  .saldo{font-family:"Bricolage Grotesque",sans-serif;font-size:1.85rem;font-weight:800;line-height:1.1}
+  .saldo-sub{font-size:.85rem;color:var(--tinta-suave);font-weight:600}
+  .anel{position:relative;width:74px;height:74px;flex:none;margin-left:auto}
+  .anel svg{width:74px;height:74px;transform:rotate(-90deg)}
+  .anel .fundo{fill:none;stroke:var(--creme-2);stroke-width:9}
+  .anel .progresso{fill:none;stroke:var(--laranja);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+  .anel .centro{position:absolute;inset:0;display:grid;place-items:center;color:var(--laranja-escuro)}
+  .anel .centro .icone{width:24px;height:24px}
+  .dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .mini{background:var(--papel);border:1.5px solid var(--linha);border-radius:18px;padding:12px 14px}
+  .mini .rotulo{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--tinta-suave)}
+  .mini .rotulo .icone{width:16px;height:16px;color:var(--laranja-escuro)}
+  .mini .numero{font-family:"Bricolage Grotesque",sans-serif;font-size:1.3rem;font-weight:800;margin-top:2px}
+  .mini .extra{font-size:.78rem;color:var(--tinta-suave);font-weight:600}
+  .xp{height:8px;border-radius:99px;background:var(--creme-2);margin-top:8px;overflow:hidden}
+  .xp i{display:block;height:100%;width:35%;border-radius:99px;background:linear-gradient(90deg,var(--amarelo),var(--laranja));transition:width .5s ease}
+  .grade-titulo{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 9px;font-weight:800;font-size:.95rem}
+  .grade-titulo small{color:var(--tinta-suave);font-weight:600}
+  .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .valor-btn{
+    appearance:none;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:48px;
+    border-radius:14px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta);
+    transition:transform .12s ease,background .12s ease;
+  }
+  .valor-btn:hover{border-color:var(--amarelo)}
+  .valor-btn:focus-visible{outline:3px solid var(--laranja-escuro);outline-offset:2px}
+  .valor-btn.riscado{background:linear-gradient(160deg,#ffb03a,var(--laranja));border-color:transparent;color:#2b1a04;text-decoration:line-through;text-decoration-thickness:2px}
+  .demo-nota{margin-top:14px;text-align:center;font-size:.88rem;color:var(--tinta-suave);font-weight:600}
+  .demo-nota strong{color:var(--laranja-escuro)}
+
+  /* Seções */
+  section{padding:52px 0}
+  .secao-titulo{font-size:clamp(1.8rem,4.6vw,2.6rem);font-weight:800;max-width:22ch}
+  .secao-sub{margin-top:12px;color:var(--tinta-suave);max-width:58ch;font-size:1.05rem}
+
+  .contraste{display:grid;gap:14px;margin-top:30px}
+  .contraste article{border-radius:var(--raio);padding:24px}
+  .contraste .travado{background:#efe9dd;color:#4c554e}
+  .contraste .leve{background:var(--papel);border:1.5px solid var(--linha);box-shadow:var(--sombra)}
+  .contraste h3{font-size:1.25rem;margin-bottom:12px}
+  .contraste ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+  .contraste li{display:flex;gap:10px;align-items:flex-start}
+  .contraste .icone{width:20px;height:20px;margin-top:2px}
+  .travado .icone{color:#9a8f78}
+  .leve .icone{color:var(--verde)}
+
+  .passos{display:grid;gap:14px;margin-top:30px;counter-reset:passo}
+  .passo{background:var(--papel);border:1.5px solid var(--linha);border-radius:var(--raio);padding:24px;position:relative}
+  .passo .num{
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px;
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.2rem;color:#2b1a04;
+    background:radial-gradient(circle at 32% 28%,#ffe58a,var(--amarelo) 62%,#e8a200);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);
+  }
+  .passo h3{font-size:1.3rem;margin-bottom:8px}
+  .passo p{color:var(--tinta-suave)}
+  .sinais{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .sinais span{background:var(--creme);border:1.5px solid var(--linha);border-radius:999px;padding:6px 13px;font-weight:700;font-size:.9rem}
+
+  .recebe{display:grid;gap:12px;margin-top:30px}
+  .item-recebe{display:flex;gap:14px;background:var(--papel);border:1.5px solid var(--linha);border-radius:18px;padding:18px}
+  .item-recebe .bolha{
+    width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;
+    background:var(--creme-2);color:var(--laranja-escuro);
+  }
+  .item-recebe h3{font-size:1.08rem;margin-bottom:3px}
+  .item-recebe p{color:var(--tinta-suave);font-size:.97rem}
+
+  .conta{background:var(--tinta);color:#fdf6e7;border-radius:28px;padding:30px 24px;margin-top:8px}
+  .conta h2{color:#fff}
+  .conta .secao-sub{color:#cfd6cf}
+  .conta-grade{display:grid;gap:14px;margin-top:26px}
+  .conta-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:20px}
+  .conta-card .grande{font-family:"Bricolage Grotesque",sans-serif;font-size:2rem;font-weight:800;color:var(--amarelo)}
+  .conta-card p{color:#cfd6cf;font-size:.97rem;margin-top:4px}
+  .conta .aviso{margin-top:20px;font-size:.92rem;color:#aeb8b0}
+
+
+  .oferta{background:var(--papel);border:2px solid var(--amarelo);border-radius:28px;padding:30px 24px;box-shadow:var(--sombra)}
+  .oferta ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+  .oferta li{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+  .oferta li .icone{width:20px;height:20px;color:var(--verde);margin-top:2px}
+  .oferta .btn{width:100%;margin-top:24px}
+  .garantia{display:flex;gap:14px;align-items:flex-start;margin-top:22px;background:var(--creme);border-radius:16px;padding:16px}
+  .garantia .icone{width:34px;height:34px;color:var(--verde);flex:none}
+  .garantia p{font-size:.97rem;color:var(--tinta-suave)}
+  .garantia strong{color:var(--tinta)}
+  .placeholder-nota{
+    margin-top:16px;border:1.5px dashed var(--laranja);border-radius:14px;padding:12px 16px;
+    font-size:.92rem;font-weight:600;color:var(--laranja-escuro);background:#fff8ec;
+  }
+
+  .faq{display:grid;gap:10px;margin-top:28px}
+  .faq details{background:var(--papel);border:1.5px solid var(--linha);border-radius:16px;padding:4px 20px}
+  .faq summary{
+    cursor:pointer;font-weight:800;padding:14px 0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .seta{color:var(--laranja-escuro);transition:transform .2s ease;flex:none}
+  .faq details[open ] summary .seta{transform:rotate(180deg)}
+  .faq details p{padding:0 0 16px;color:var(--tinta-suave)}
+
+  .final{text-align:center;padding-bottom:64px}
+  .final .secao-titulo{margin-inline:auto}
+  .final .secao-sub{margin-inline:auto}
+  .final .btn{margin-top:26px;min-width:min(420px,100%)}
+
+  footer{border-top:1.5px solid var(--linha);padding:26px 0 34px;color:var(--tinta-suave);font-size:.92rem}
+  footer .wrap{display:grid;gap:8px}
+
+  /* Barra fixa de compra no celular */
+  .barra-fixa{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(255,246,230,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-top:1.5px solid var(--linha);
+    padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .barra-fixa .interno{display:flex;align-items:center;gap:12px;max-width:1120px;margin-inline:auto;min-width:0}
+  .barra-fixa .info{line-height:1.15;min-width:0;flex:0 1 auto}
+  .barra-fixa .info strong{font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;color:var(--laranja-escuro)}
+  .barra-fixa .info span{display:block;font-size:.78rem;font-weight:700;color:var(--tinta-suave)}
+  .barra-fixa .btn{flex:1 1 0;min-width:0;min-height:52px;padding-inline:14px}
+
+  dialog{
+    border:none;border-radius:24px;padding:0;max-width:min(440px,calc(100vw - 40px));width:100%;
+    background:var(--papel);color:var(--tinta);box-shadow:0 30px 60px -20px rgba(35,45,40,.5);
+  }
+  dialog::backdrop{background:rgba(35,45,40,.5)}
+  .dialogo-corpo{padding:28px 26px}
+  .dialogo-corpo h2{font-size:1.5rem;margin-bottom:10px}
+  .dialogo-corpo p{color:var(--tinta-suave)}
+  .dialogo-corpo .btn{width:100%;margin-top:20px}
+
+  #confete{position:fixed;inset:0;pointer-events:none;z-index:30}
+
+  @media (min-width:760px){
+    body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .barra-fixa{display:none}
+    .hero .wrap{grid-template-columns:1.08fr .92fr;align-items:center}
+    .contraste{grid-template-columns:1fr 1fr}
+    .passos{grid-template-columns:repeat(3,1fr)}
+    .recebe{grid-template-columns:1fr 1fr}
+    .conta-grade{grid-template-columns:repeat(3,1fr)}
+    .oferta{padding:40px}
+    section{padding:64px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .btn,.valor-btn,.anel .progresso,.xp i{transition:none}
+    .celular{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <div class="marca">
+      <span class="moeda" aria-hidden="true">
+        <svg class="icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.7 0-3 .9-3 2.1 0 2.9 6 1.5 6 3.9 0 1.2-1.3 2-3 2-1.3 0-2.4-.5-3-1.3"/></svg>
+      </span>
+      <span>Desafio 365<small>EDIÇÃO ANO NOVO</small></span>
+    </div>
+    <button class="btn btn--claro btn--pequeno" type="button" data-cta>Quero começar</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="selo-ano">
+          <svg class="icone" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Para começar 2027 guardando dinheiro
+        </span>
+        <h1>Guarde dinheiro o ano inteiro, <span class="destaque">um valor por vez</span> — sem planilha complicada.</h1>
+        <p class="sub">O Desafio 365 é um app simples com a grade de <strong>R$ 1 a R$ 365</strong>. Ele sugere o valor do dia conforme o seu momento: <strong>maior quando cai o pagamento, menor quando o mês aperta</strong>. Você guarda, risca o valor e vê seu progresso crescer.</p>
+        <div class="cta-linha">
+          <button class="btn" type="button" data-cta>Quero começar o Desafio 365</button>
+          <a class="btn btn--claro" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <div class="confianca">
+          <span><svg class="icone" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><polyline points="9 12 11.2 14.2 15 10"/></svg>Garantia de 7 dias</span>
+          <span><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Sem mensalidade</span>
+          <span><svg class="icone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Celular e computador</span>
+        </div>
+      </div>
+
+      <!-- Demonstração interativa do app -->
+      <div class="demo">
+        <div class="celular">
+          <div class="tela">
+            <div class="tela-topo"><span>Desafio 365</span><span class="ano">2027</span></div>
+            <div class="cartao-saldo">
+              <div>
+                <span class="rotulo">
+                  <svg class="icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.7 0-3 .9-3 2.1 0 2.9 6 1.5 6 3.9 0 1.2-1.3 2-3 2-1.3 0-2.4-.5-3-1.3"/></svg>
+                  Guardado até agora
+                </span>
+                <div class="saldo" id="saldo-demo">R$ 177</div>
+                <div class="saldo-sub" id="saldo-sub">7 valores riscados na grade</div>
+              </div>
+              <div class="anel" aria-hidden="true">
+                <svg viewBox="0 0 74 74">
+                  <circle class="fundo" cx="37" cy="37" r="31"/>
+                  <circle class="progresso" id="anel-progresso" cx="37" cy="37" r="31"/>
+                </svg>
+                <span class="centro">
+                  <svg class="icone" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                </span>
+              </div>
+            </div>
+            <div class="dupla">
+              <div class="mini">
+                <span class="rotulo">
+                  <svg class="icone" viewBox="0 0 24 24"><path d="M12 3c1 3.2-.6 4.9-2 6.4C8.7 10.8 7.5 12.3 7.5 14.5a4.6 4.6 0 0 0 9 0c0-1.5-.7-2.7-1.5-3.9-.5 1-1.2 1.7-2.2 2.1.4-3.3-.2-6.6-.8-9.7z"/></svg>
+                  Sua sequência
+                </span>
+                <div class="numero" id="sequencia-demo">6 dias</div>
+                <div class="extra">recorde de 6 dias · 1 congelamento</div>
+              </div>
+              <div class="mini">
+                <span class="rotulo">
+                  <svg class="icone" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5a2.5 2.5 0 0 0 2.6 4.4M17 6h2.5a2.5 2.5 0 0 1-2.6 4.4"/></svg>
+                  Nível <span id="nivel-demo">3</span>
+                </span>
+                <div class="xp" aria-hidden="true"><i id="xp-demo"></i></div>
+                <div class="extra" id="xp-extra">Faltam 2 valores para o nível 4</div>
+              </div>
+            </div>
+            <div class="grade-titulo">Grade de valores <small>toque para riscar</small></div>
+            <div class="grade" id="grade-demo" role="group" aria-label="Grade de valores de demonstração"></div>
+          </div>
+        </div>
+        <p class="demo-nota"><strong>Demonstração:</strong> toque nos valores e veja o saldo subir, igualzinho ao app.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRASTE -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <h2 class="secao-titulo">O problema não é falta de vontade. É falta de um jeito simples.</h2>
+      <p class="secao-sub">Todo ano a promessa se repete: “em janeiro eu começo a guardar”. Aí o mês aperta, um dia falha, e a promessa morre. O Desafio 365 foi feito para não morrer no primeiro aperto.</p>
+      <div class="contraste">
+        <article class="travado">
+          <h3>Do jeito que trava</h3>
+          <ul>
+            <li><svg class="icone" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Valor fixo todo mês, que não cabe no mês apertado</li>
+            <li><svg class="icone" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Planilha complicada que você abandona na segunda semana</li>
+            <li><svg class="icone" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Falhou um dia, perdeu tudo — e desiste de vez</li>
+            <li><svg class="icone" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Nenhum sinal visível de que você está avançando</li>
+          </ul>
+        </article>
+        <article class="leve">
+          <h3>Com o Desafio 365</h3>
+          <ul>
+            <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Valor do dia conforme o momento: maior no pagamento, menor no aperto</li>
+            <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Um toque para riscar o valor guardado, sem conta nenhuma</li>
+            <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Sequência sem punição, com congelamento para os dias difíceis</li>
+            <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Saldo, anel de progresso, medalhas e níveis mostrando cada avanço</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona" style="background:var(--papel);border-block:1.5px solid var(--linha)">
+    <div class="wrap">
+      <h2 class="secao-titulo">Como funciona: 3 passos, menos de um minuto por dia</h2>
+      <div class="passos">
+        <article class="passo">
+          <span class="num">1</span>
+          <h3>Abra o app e diga como está o dia</h3>
+          <p>Caiu o pagamento? Mês apertado? Sobrou um pouco? Você toca em um dos sinais e o app entende o seu momento.</p>
+          <div class="sinais"><span>Pouco</span><span>Normal</span><span>Sobrou</span></div>
+        </article>
+        <article class="passo">
+          <span class="num">2</span>
+          <h3>Guarde o valor sugerido</h3>
+          <p>O app sugere um valor da grade de R$ 1 a R$ 365 que combina com o dia: pequeno no aperto, maior quando sobra. O dinheiro fica onde você preferir — sua conta, sua caixinha, seu cofrinho.</p>
+        </article>
+        <article class="passo">
+          <span class="num">3</span>
+          <h3>Risque e veja o progresso</h3>
+          <p>Um toque risca o valor, o saldo sobe, a sequência continua e você avança de nível rumo às medalhas. Simples assim, todo dia um pouquinho.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- O QUE RECEBE -->
+  <section>
+    <div class="wrap">
+      <h2 class="secao-titulo">O que você recebe</h2>
+      <p class="secao-sub">Acesso ao app Desafio 365, enviado por e-mail com link para abrir no celular ou no computador. Pagamento único, sem mensalidade.</p>
+      <div class="recebe">
+        <article class="item-recebe">
+          <span class="bolha"><svg class="icone" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>
+          <div><h3>Grade completa de R$ 1 a R$ 365</h3><p>Todos os valores na tela, riscados um a um conforme você guarda. Dá para ver de relance o que já foi e o que falta.</p></div>
+        </article>
+        <article class="item-recebe">
+          <span class="bolha"><svg class="icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
+          <div><h3>Sugestão inteligente do dia</h3><p>Pouco, normal ou sobrou: o app escolhe um valor que cabe no seu dia, para você nunca travar por falta de opção.</p></div>
+        </article>
+        <article class="item-recebe">
+          <span class="bolha"><svg class="icone" viewBox="0 0 24 24"><path d="M12 3c1 3.2-.6 4.9-2 6.4C8.7 10.8 7.5 12.3 7.5 14.5a4.6 4.6 0 0 0 9 0c0-1.5-.7-2.7-1.5-3.9-.5 1-1.2 1.7-2.2 2.1.4-3.3-.2-6.6-.8-9.7z"/></svg></span>
+          <div><h3>Sequência sem punição</h3><p>Chama de dias seguidos para motivar, recorde para bater e congelamento para proteger a sequência num dia difícil. Falhar não apaga seu progresso.</p></div>
+        </article>
+        <article class="item-recebe">
+          <span class="bolha"><svg class="icone" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5a2.5 2.5 0 0 0 2.6 4.4M17 6h2.5a2.5 2.5 0 0 1-2.6 4.4"/></svg></span>
+          <div><h3>Medalhas, níveis e celebração</h3><p>Cada marco desbloqueia uma medalha e sobe seu nível, com uma comemoração a cada depósito. Guardar vira um jogo que você quer continuar.</p></div>
+        </article>
+        <article class="item-recebe">
+          <span class="bolha"><svg class="icone" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></span>
+          <div><h3>Compartilhe seu progresso</h3><p>Mostre sua sequência e suas medalhas para inspirar quem você quiser — com a opção de ocultar o valor guardado.</p></div>
+        </article>
+        <article class="item-recebe">
+          <span class="bolha"><svg class="icone" viewBox="0 0 24 24"><path d="M12 3v10M7.5 9.5L12 14l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg></span>
+          <div><h3>Backup do seu progresso</h3><p>Salve e restaure seus dados quando trocar de aparelho, sem perder nenhum valor riscado.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- A CONTA -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="conta">
+        <h2 class="secao-titulo">A conta, sem letra miúda</h2>
+        <p class="secao-sub">Não é promessa de enriquecimento: é aritmética. A grade soma os valores de R$ 1 até R$ 365, e o total é exatamente o que você guardar, no seu ritmo.</p>
+        <div class="conta-grade">
+          <div class="conta-card">
+            <div class="grande">R$ 465</div>
+            <p>Riscando só os valores de R$ 1 a R$ 30, você já guardou R$ 465.</p>
+          </div>
+          <div class="conta-card">
+            <div class="grande">1 valor/dia</div>
+            <p>Um depósito por dia, do tamanho que o dia permite. Comece pelos menores, se preferir.</p>
+          </div>
+          <div class="conta-card">
+            <div class="grande">R$ 66.795</div>
+            <p>É a soma de toda a grade (1 + 2 + … + 365), se um dia você riscar todos os valores.</p>
+          </div>
+        </div>
+        <p class="aviso">O Desafio 365 é uma ferramenta de organização e hábito, não um investimento: ele não rende juros nem guarda seu dinheiro. O valor que você juntar é o valor que você depositar, onde você escolher guardar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFERTA -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="oferta">
+        <h2 class="secao-titulo">Comece 2027 guardando</h2>
+        <p class="secao-sub">Acesso ao app Desafio 365, com pagamento único e sem mensalidade.</p>
+        <ul>
+          <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>App completo: grade, sugestão inteligente, sequência, medalhas e níveis</li>
+          <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Acesso enviado por e-mail, para usar no celular e no computador</li>
+          <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Sem mensalidade e sem renovação automática</li>
+        </ul>
+        <button class="btn" type="button" data-cta>Quero começar o Desafio 365</button>
+        <div class="garantia">
+          <svg class="icone" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><polyline points="9 12 11.2 14.2 15 10"/></svg>
+          <p><strong>Garantia de 7 dias.</strong> Se o app não fizer sentido para você, peça o reembolso dentro de 7 dias e devolvemos o valor pago. Sem perguntas e sem letra miúda.</p>
+        </div>
+        <p class="placeholder-nota">Checkout em preparação: conectar a Cakto e concluir o gate legal antes de divulgar esta página e vender.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h2 class="secao-titulo">Perguntas frequentes</h2>
+      <div class="faq">
+        <details>
+          <summary>Preciso guardar dinheiro todo dia?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>A ideia é um valor por dia, mas o ritmo é seu. A grade não vence: se um dia não der, você continua no dia seguinte de onde parou. A sequência tem congelamento justamente para proteger os dias difíceis.</p>
+        </details>
+        <details>
+          <summary>E se o mês apertar e eu não tiver dinheiro?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>É para isso que serve a ordem inteligente: no aperto, o app sugere os menores valores da grade — R$ 1, R$ 2, R$ 3… Os valores maiores ficam para quando cai o pagamento ou sobra um pouco.</p>
+        </details>
+        <details>
+          <summary>Onde o dinheiro fica guardado?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>Onde você preferir: na sua conta, numa caixinha do seu banco, num cofrinho em casa. O app organiza o hábito e mostra o progresso; ele não recebe nem guarda o seu dinheiro.</p>
+        </details>
+        <details>
+          <summary>Preciso instalar alguma coisa?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>Não. O acesso chega por e-mail com um link, e o app abre no navegador do celular ou do computador. Ele foi desenhado primeiro para o celular, simples de usar com uma mão.</p>
+        </details>
+        <details>
+          <summary>É pagamento único mesmo? Tem mensalidade?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>Pagamento único, sem mensalidade e sem renovação automática. Você paga uma vez e usa o app o ano inteiro.</p>
+        </details>
+        <details>
+          <summary>E se eu não gostar?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>Você tem 7 dias de garantia: se não fizer sentido para você, peça o reembolso dentro desse prazo e devolvemos o valor pago.</p>
+        </details>
+        <details>
+          <summary>Isso é um investimento? Rende juros?<svg class="icone seta" viewBox="0 0 24 24"><polyline points="5 9 12 16 19 9"/></svg></summary>
+          <p>Não. O Desafio 365 é uma ferramenta para criar o hábito de guardar. O total juntado é a soma do que você depositar — sem promessa de rendimento. Se guardar numa caixinha que rende, o rendimento é da sua conta, não do app.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="secao-titulo">Daqui a um ano, você vai desejar ter começado hoje.</h2>
+      <p class="secao-sub">Um valor por vez, do tamanho que o dia permite. Pagamento único, sem mensalidade, com 7 dias de garantia.</p>
+      <button class="btn" type="button" data-cta>Quero começar o Desafio 365</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Desafio 365 — Edição Ano Novo.</strong> Ferramenta de organização e hábito de guardar dinheiro; não é investimento, não rende juros e não custodia valores. O total guardado depende dos depósitos que você fizer.</p>
+    <p>Página de oferta em preparação — checkout e gate legal pendentes antes da divulgação.</p>
+  </div>
+</footer>
+
+<div class="barra-fixa">
+  <div class="interno">
+    <div class="info"><strong>Desafio 365</strong><span>pagamento único · garantia de 7 dias</span></div>
+    <button class="btn" type="button" data-cta>Quero começar</button>
+  </div>
+</div>
+
+<dialog id="dialogo-checkout" aria-labelledby="dialogo-titulo">
+  <div class="dialogo-corpo">
+    <h2 id="dialogo-titulo">Checkout em preparação</h2>
+    <p>Esta página ainda não está vendendo. Falta conectar o checkout da Cakto (e-mail único) e concluir o gate legal antes de divulgar e receber o primeiro pagamento.</p>
+    <button class="btn btn--claro" type="button" id="dialogo-fechar">Entendi</button>
+  </div>
+</dialog>
+
+<canvas id="confete" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  "use strict";
+  var reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Demonstração da grade ---------- */
+  var valores = [5,12,28,47,90,150,210,365,3,18,64,120];
+  var riscados = {5:true,12:true,28:true,47:true,3:true,18:true,64:true};
+  var grade = document.getElementById("grade-demo");
+  var saldoEl = document.getElementById("saldo-demo");
+  var saldoSub = document.getElementById("saldo-sub");
+  var anel = document.getElementById("anel-progresso");
+  var xpEl = document.getElementById("xp-demo");
+  var xpExtra = document.getElementById("xp-extra");
+  var nivelEl = document.getElementById("nivel-demo");
+  var CIRC = 2 * Math.PI * 31;
+  anel.style.strokeDasharray = CIRC.toFixed(1);
+
+  function formatar(n){ return "R$ " + n.toLocaleString("pt-BR"); }
+
+  function atualizarDemo(animar){
+    var soma = 0, qtd = 0;
+    valores.forEach(function(v){ if(riscados[v]){ soma += v; qtd++; } });
+    var atual = parseInt(saldoEl.getAttribute("data-valor") || "0", 10);
+    saldoEl.setAttribute("data-valor", soma);
+    if(animar && !reduzMovimento && atual !== soma){
+      var inicio = null, dur = 550;
+      function passo(t){
+        if(!inicio) inicio = t;
+        var p = Math.min(1, (t - inicio) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        saldoEl.textContent = formatar(Math.round(atual + (soma - atual) * e));
+        if(p < 1) requestAnimationFrame(passo);
+      }
+      requestAnimationFrame(passo);
+    } else {
+      saldoEl.textContent = formatar(soma);
+    }
+    saldoSub.textContent = qtd + (qtd === 1 ? " valor riscado" : " valores riscados") + " na grade";
+    anel.style.strokeDashoffset = (CIRC * (1 - qtd / valores.length)).toFixed(1);
+    var nivel = 1 + Math.floor(qtd / 3);
+    var resto = qtd % 3;
+    nivelEl.textContent = nivel;
+    xpEl.style.width = Math.round((resto / 3) * 100) + "%";
+    var faltam = 3 - resto;
+    xpExtra.textContent = "Faltam " + faltam + (faltam === 1 ? " valor" : " valores") + " para o nível " + (nivel + 1);
+  }
+
+  valores.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "valor-btn" + (riscados[v] ? " riscado" : "");
+    b.textContent = v;
+    b.setAttribute("aria-pressed", riscados[v] ? "true" : "false");
+    b.setAttribute("aria-label", "Valor de " + formatar(v) + (riscados[v] ? ", riscado" : ""));
+    b.addEventListener("click", function(){
+      var ligando = !riscados[v];
+      riscados[v] = ligando;
+      b.classList.toggle("riscado", ligando);
+      b.setAttribute("aria-pressed", ligando ? "true" : "false");
+      b.setAttribute("aria-label", "Valor de " + formatar(v) + (ligando ? ", riscado" : ""));
+      atualizarDemo(true);
+      if(ligando) celebrar(b);
+    });
+    grade.appendChild(b);
+  });
+  atualizarDemo(false);
+
+  /* ---------- Confete curto ao riscar ---------- */
+  var canvas = document.getElementById("confete");
+  var ctx = canvas.getContext("2d");
+  var particulas = [], rodando = false;
+  function celebrar(origem){
+    if(reduzMovimento) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var r = origem.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var cores = ["#f26d0d","#ffc400","#ffb03a","#1e7a4f"];
+    for(var i = 0; i < 26; i++){
+      var ang = Math.random() * Math.PI * 2, vel = 2 + Math.random() * 4.5;
+      particulas.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 3,
+        tam: 4 + Math.random() * 5, cor: cores[i % cores.length],
+        vida: 1, moeda: i % 4 === 0
+      });
+    }
+    if(!rodando){ rodando = true; requestAnimationFrame(quadro); }
+  }
+  function quadro(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particulas = particulas.filter(function(p){ return p.vida > 0; });
+    particulas.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vida -= 0.022;
+      ctx.globalAlpha = Math.max(0, p.vida);
+      ctx.fillStyle = p.cor;
+      if(p.moeda){
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.tam / 1.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillRect(p.x, p.y, p.tam, p.tam * 0.6);
+      }
+    });
+    ctx.globalAlpha = 1;
+    if(particulas.length){ requestAnimationFrame(quadro); }
+    else { rodando = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  }
+
+  /* ---------- CTA: placeholder do checkout ---------- */
+  var dialogo = document.getElementById("dialogo-checkout");
+  document.querySelectorAll("[data-cta]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if(typeof dialogo.showModal === "function"){ dialogo.showModal(); }
+      else { dialogo.setAttribute("open", ""); }
+    });
+  });
+  document.getElementById("dialogo-fechar").addEventListener("click", function(){
+    dialogo.close();
+  });
+  dialogo.addEventListener("click", function(e){
+    if(e.target === dialogo) dialogo.close();
+  });
+})();
+</script>
+</body>
+</html>
