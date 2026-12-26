@@ -640,6 +640,27 @@
     else { rodando = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
   }
 
+  /* ---------- Repasse de UTM para o checkout ----------
+     Quando a página é aberta a partir de um anúncio (com utm_* na URL),
+     os mesmos parâmetros seguem para o link da Cakto, para a venda ser
+     atribuída à campanha/conjunto/anúncio certos. Sem UTM na URL, os
+     botões ficam exatamente como estão. */
+  var parametros = new URLSearchParams(window.location.search);
+  var chavesUtm = ["utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"];
+  var temUtm = chavesUtm.some(function(c){ return parametros.get(c); });
+  if(temUtm){
+    document.querySelectorAll('a[href*="pay.cakto.com.br"]').forEach(function(link){
+      try{
+        var destino = new URL(link.href);
+        chavesUtm.forEach(function(c){
+          var valor = parametros.get(c);
+          if(valor) destino.searchParams.set(c, valor);
+        });
+        link.href = destino.toString();
+      }catch(e){}
+    });
+  }
+
 })();
 </script>
 </body>
