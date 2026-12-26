@@ -200,10 +200,6 @@
   .garantia .icone{width:34px;height:34px;color:var(--verde);flex:none}
   .garantia p{font-size:.97rem;color:var(--tinta-suave)}
   .garantia strong{color:var(--tinta)}
-  .placeholder-nota{
-    margin-top:16px;border:1.5px dashed var(--laranja);border-radius:14px;padding:12px 16px;
-    font-size:.92rem;font-weight:600;color:var(--laranja-escuro);background:#fff8ec;
-  }
 
   .faq{display:grid;gap:10px;margin-top:28px}
   .faq details{background:var(--papel);border:1.5px solid var(--linha);border-radius:16px;padding:4px 20px}
@@ -236,16 +232,6 @@
   .barra-fixa .info span{display:block;font-size:.78rem;font-weight:700;color:var(--tinta-suave)}
   .barra-fixa .btn{flex:1 1 0;min-width:0;min-height:52px;padding-inline:14px}
 
-  dialog{
-    border:none;border-radius:24px;padding:0;max-width:min(440px,calc(100vw - 40px));width:100%;
-    background:var(--papel);color:var(--tinta);box-shadow:0 30px 60px -20px rgba(35,45,40,.5);
-  }
-  dialog::backdrop{background:rgba(35,45,40,.5)}
-  .dialogo-corpo{padding:28px 26px}
-  .dialogo-corpo h2{font-size:1.5rem;margin-bottom:10px}
-  .dialogo-corpo p{color:var(--tinta-suave)}
-  .dialogo-corpo .btn{width:100%;margin-top:20px}
-
   #confete{position:fixed;inset:0;pointer-events:none;z-index:30}
 
   @media (min-width:760px){
@@ -275,7 +261,7 @@
       </span>
       <span>Desafio 365<small>EDIÇÃO ANO NOVO</small></span>
     </div>
-    <button class="btn btn--claro btn--pequeno" type="button" data-cta>Quero começar</button>
+    <a class="btn btn--claro btn--pequeno" href="https://pay.cakto.com.br/pcf5h3h_1553984" target="_blank" rel="noopener">Quero começar</a>
   </div>
 </header>
 
@@ -291,7 +277,7 @@
         <h1>Guarde dinheiro o ano inteiro, <span class="destaque">um valor por vez</span> — sem planilha complicada.</h1>
         <p class="sub">O Desafio 365 é um app simples com a grade de <strong>R$ 1 a R$ 365</strong>. Ele sugere o valor do dia conforme o seu momento: <strong>maior quando cai o pagamento, menor quando o mês aperta</strong>. Você guarda, risca o valor e vê seu progresso crescer.</p>
         <div class="cta-linha">
-          <button class="btn" type="button" data-cta>Quero começar o Desafio 365</button>
+          <a class="btn" href="https://pay.cakto.com.br/pcf5h3h_1553984" target="_blank" rel="noopener">Quero começar o Desafio 365</a>
           <a class="btn btn--claro" href="#como-funciona">Ver como funciona</a>
         </div>
         <div class="confianca">
@@ -475,12 +461,11 @@
           <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Acesso enviado por e-mail, para usar no celular e no computador</li>
           <li><svg class="icone" viewBox="0 0 24 24"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>Sem mensalidade e sem renovação automática</li>
         </ul>
-        <button class="btn" type="button" data-cta>Quero começar o Desafio 365</button>
+        <a class="btn" href="https://pay.cakto.com.br/pcf5h3h_1553984" target="_blank" rel="noopener">Quero começar o Desafio 365</a>
         <div class="garantia">
           <svg class="icone" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><polyline points="9 12 11.2 14.2 15 10"/></svg>
           <p><strong>Garantia de 7 dias.</strong> Se o app não fizer sentido para você, peça o reembolso dentro de 7 dias e devolvemos o valor pago. Sem perguntas e sem letra miúda.</p>
         </div>
-        <p class="placeholder-nota">Checkout em preparação: conectar a Cakto e concluir o gate legal antes de divulgar esta página e vender.</p>
       </div>
     </div>
   </section>
@@ -527,7 +512,7 @@
     <div class="wrap">
       <h2 class="secao-titulo">Daqui a um ano, você vai desejar ter começado hoje.</h2>
       <p class="secao-sub">Um valor por vez, do tamanho que o dia permite. Pagamento único, sem mensalidade, com 7 dias de garantia.</p>
-      <button class="btn" type="button" data-cta>Quero começar o Desafio 365</button>
+      <a class="btn" href="https://pay.cakto.com.br/pcf5h3h_1553984" target="_blank" rel="noopener">Quero começar o Desafio 365</a>
     </div>
   </section>
 </main>
@@ -535,24 +520,15 @@
 <footer>
   <div class="wrap">
     <p><strong>Desafio 365 — Edição Ano Novo.</strong> Ferramenta de organização e hábito de guardar dinheiro; não é investimento, não rende juros e não custodia valores. O total guardado depende dos depósitos que você fizer.</p>
-    <p>Página de oferta em preparação — checkout e gate legal pendentes antes da divulgação.</p>
   </div>
 </footer>
 
 <div class="barra-fixa">
   <div class="interno">
     <div class="info"><strong>Desafio 365</strong><span>pagamento único · garantia de 7 dias</span></div>
-    <button class="btn" type="button" data-cta>Quero começar</button>
+    <a class="btn" href="https://pay.cakto.com.br/pcf5h3h_1553984" target="_blank" rel="noopener">Quero começar</a>
   </div>
 </div>
-
-<dialog id="dialogo-checkout" aria-labelledby="dialogo-titulo">
-  <div class="dialogo-corpo">
-    <h2 id="dialogo-titulo">Checkout em preparação</h2>
-    <p>Esta página ainda não está vendendo. Falta conectar o checkout da Cakto (e-mail único) e concluir o gate legal antes de divulgar e receber o primeiro pagamento.</p>
-    <button class="btn btn--claro" type="button" id="dialogo-fechar">Entendi</button>
-  </div>
-</dialog>
 
 <canvas id="confete" aria-hidden="true"></canvas>
 
@@ -664,20 +640,6 @@
     else { rodando = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
   }
 
-  /* ---------- CTA: placeholder do checkout ---------- */
-  var dialogo = document.getElementById("dialogo-checkout");
-  document.querySelectorAll("[data-cta]").forEach(function(b){
-    b.addEventListener("click", function(){
-      if(typeof dialogo.showModal === "function"){ dialogo.showModal(); }
-      else { dialogo.setAttribute("open", ""); }
-    });
-  });
-  document.getElementById("dialogo-fechar").addEventListener("click", function(){
-    dialogo.close();
-  });
-  dialogo.addEventListener("click", function(e){
-    if(e.target === dialogo) dialogo.close();
-  });
 })();
 </script>
 </body>
